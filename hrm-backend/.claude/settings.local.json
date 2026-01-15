@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(java -version)",
+      "Bash(mvn -version)",
+      "Bash(mysql --version)",
+      "Bash(brew install mysql)",
+      "Bash(brew services start mysql)",
+      "Bash(mysql -u root -e \"CREATE DATABASE IF NOT EXISTS HRManagementDB;\")",
+      "Bash(./mvnw clean install -DskipTests)"
+    ]
+  }
+}
