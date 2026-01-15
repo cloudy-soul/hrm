@@ -1,24 +1,37 @@
 package com.hrm.controller;
 
-import com.hrm.entity.Employee;
-import com.hrm.service.EmployeeService;
-import com.hrm.service.AuthService;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.MediaType;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.*;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.bind.annotation.*;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Set;
-import java.io.IOException;
+import java.util.Map; 
 import java.util.stream.Collectors;
-import java.util.Map;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.hrm.entity.Employee;
+import com.hrm.repository.EmployeeRepository;
+import com.hrm.service.AuthService;
+import com.hrm.service.EmployeeService;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 @RestController
 @RequestMapping("/api/employees")
@@ -26,10 +39,12 @@ public class EmployeeController {
     
     private final EmployeeService employeeService;
     private final AuthService authService;
+    private final EmployeeRepository employeeRepository;
 
-    public EmployeeController(EmployeeService employeeService, AuthService authService) {
+    public EmployeeController(EmployeeService employeeService, AuthService authService, EmployeeRepository employeeRepository) {
         this.employeeService = employeeService;
         this.authService = authService;
+        this.employeeRepository = employeeRepository;
     }
     // Get all employees
     @GetMapping
@@ -50,7 +65,7 @@ public class EmployeeController {
     public ResponseEntity<?> getEmployeesByUsername(@PathVariable String username) {
         Employee employee = employeeService.getEmployeeByUsername(username);
         return ResponseEntity.ok(new ApiResponse<>("Employee retrieved successfully", mapToResponse(employee)));
-    } 
+    }
     // Get employees by department
     @GetMapping("/department/{departmentId}")
     public ResponseEntity<?> getEmployeesByDepartment(@PathVariable Long departmentId) {
@@ -162,7 +177,6 @@ public class EmployeeController {
         dto.setSalary(employee.getSalary());
         dto.setRole(employee.getRole());
         dto.setActive(employee.isActive());
-        dto.setSkills(employee.getSkills());
 
         if (employee.getDepartment() != null) {
             dto.setDepartmentId(employee.getDepartment().getId());
@@ -250,7 +264,6 @@ public class EmployeeController {
         private String departmentName;
         private Long teamId;
         private String teamName;
-        private Set<String> skills;
 
         public Long getId() { return id; }
         public void setId(Long id) { this.id = id; }
@@ -282,7 +295,5 @@ public class EmployeeController {
         public void setTeamId(Long teamId) { this.teamId = teamId; }
         public String getTeamName() { return teamName; }
         public void setTeamName(String teamName) { this.teamName = teamName; }
-        public Set<String> getSkills() { return skills; }
-        public void setSkills(Set<String> skills) { this.skills = skills; }
     }
 }

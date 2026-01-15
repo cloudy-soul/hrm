@@ -145,26 +145,6 @@ class _EmployeeProfilePageState extends State<EmployeeProfilePage> {
               onTap: () => _showPersonalInfoModal(context),
             ),
 
-            // Skills Management Card
-            _buildClickableCard(
-              context,
-              icon: Icons.code,
-              iconColor: Colors.green,
-              title: "Skills Management",
-              subtitle: "View and manage your skills",
-              onTap: () => _navigateToSkills(context),
-            ),
-
-            // Training Programs Card
-            _buildClickableCard(
-              context,
-              icon: Icons.school,
-              iconColor: Colors.orange,
-              title: "Training Programs",
-              subtitle: "Manage your training progress",
-              onTap: () => _navigateToTraining(context),
-            ),
-
             // Documents Card
             _buildClickableCard(
               context,
@@ -231,18 +211,6 @@ class _EmployeeProfilePageState extends State<EmployeeProfilePage> {
         ),
       ),
     );
-  }
-
-  void _navigateToSkills(BuildContext context) {
-    Navigator.pushNamed(context, '/SkillsManagementPage', arguments: {
-      'employeeId': widget.employeeId,
-    });
-  }
-
-  void _navigateToTraining(BuildContext context) {
-    Navigator.pushNamed(context, '/trainingManagementPage', arguments: {
-      'employeeId': widget.employeeId,
-    });
   }
 
   void _navigateToDocuments(BuildContext context) {

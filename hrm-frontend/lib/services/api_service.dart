@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:hrm/models/employee_model.dart';
-import 'package:hrm/models/training_model.dart';
 import 'package:hrm/config/app_config.dart';
 
 class ApiService {
@@ -192,9 +191,6 @@ class ApiService {
     throw Exception('Failed to load dashboard stats');
   }
 
-  // --- Training APIs ---
-
-
 // 1. For profile page - Get employee by ID
   static Future<Employee> getEmployeeProfile(int employeeId) async {
     final response = await http.get(Uri.parse('$_baseUrl/employees/$employeeId'), headers: await _getAuthHeaders());
@@ -210,7 +206,9 @@ class ApiService {
     request.headers.addAll(authHeaders);
     request.files.add(await http.MultipartFile.fromPath('file', filePath));
     final response = await http.Response.fromStream(await request.send());
-    if (response.statusCode != 200) throw Exception('Failed to upload profile picture: ${response.body}');
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      throw Exception('Failed to upload profile picture: ${response.body}');
+    }
   }
 
 
@@ -283,8 +281,9 @@ class ApiService {
     request.files.add(await http.MultipartFile.fromPath('file', filePath));
 
     final response = await http.Response.fromStream(await request.send());
-    if (response.statusCode != 200) throw Exception(
-        'Failed to upload resume: ${response.body}');
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      throw Exception('Failed to upload resume: ${response.body}');
+    }
   }
 
   // Download resume data as bytes
@@ -640,66 +639,6 @@ class ApiService {
       return {'tasks': [], 'leaves': []};
     }
     throw Exception('Failed to load calendar data: ${response.body}');
-  }
-  static Future<void> addEmployeeSkill(int employeeId, String skillName, int level) async {
-    final response = await http.post(
-      Uri.parse('$_baseUrl/employees/$employeeId/skills'),
-      headers: await _getAuthHeaders(),
-      body: jsonEncode({'skillName': skillName, 'level': level}),
-    );
-    if (response.statusCode != 200) throw Exception('Failed to add skill: ${response.body}');
-  }
-
-  static Future<void> removeEmployeeSkill(int employeeId, String skillName) async {
-    final response = await http.delete(
-      Uri.parse('$_baseUrl/employees/$employeeId/skills?skillName=$skillName'),
-      headers: await _getAuthHeaders(),
-    );
-    if (response.statusCode != 204) throw Exception('Failed to remove skill: ${response.body}');
-  }
-
-  static Future<void> updateEmployeeSkillLevel(int employeeId, String skillName, int newLevel) async {
-    final response = await http.put(
-      Uri.parse('$_baseUrl/employees/$employeeId/skills'),
-      headers: await _getAuthHeaders(),
-      body: jsonEncode({'skillName': skillName, 'level': newLevel}),
-    );
-    if (response.statusCode != 200) throw Exception('Failed to update skill level: ${response.body}');
-  }
-
-  static Future<void> saveEmployeeSkills(int employeeId, List<Map<String, dynamic>> skills) async {
-    final response = await http.put(
-      Uri.parse('$_baseUrl/employees/$employeeId/skills/batch'),
-      headers: await _getAuthHeaders(),
-      body: jsonEncode(skills),
-    );
-    if (response.statusCode != 200) throw Exception('Failed to save skills: ${response.body}');
-  }
-
-  // --- Training APIs ---
-  static Future<List<Training>> getTrainings(int employeeId) async {
-    final response = await http.get(Uri.parse('$_baseUrl/training/employee/$employeeId'), headers: await _getAuthHeaders());
-    if (response.statusCode == 200) {
-      final body = jsonDecode(response.body);
-      final List<dynamic> trainingsList = (body is List) ? body : (body['data'] as List? ?? []);
-      return trainingsList.map((dynamic item) => Training.fromJson(item)).toList();
-    }
-    throw Exception('Failed to get trainings: ${response.body}');
-  }
-  static Future<void> startTraining(int trainingId) async {
-    final response = await http.put(
-      Uri.parse('$_baseUrl/training/$trainingId/start'),
-      headers: await _getAuthHeaders(),
-    );
-    if (response.statusCode != 200) throw Exception('Failed to start training: ${response.body}');
-  }
-
-  static Future<void> finishTraining(int trainingId) async {
-    final response = await http.put(
-      Uri.parse('$_baseUrl/training/$trainingId/finish'),
-      headers: await _getAuthHeaders(),
-    );
-    if (response.statusCode != 200) throw Exception('Failed to finish training: ${response.body}');
   }
 
   // --- Project Access Management APIs ---

@@ -1,13 +1,16 @@
 package com.hrm.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import jakarta.persistence.*;
+import java.time.LocalDate;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrimaryKeyJoinColumn;
+import jakarta.persistence.Table;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
-import java.time.LocalDate;
-import java.util.HashSet;
-import java.util.Set;
 
 @Entity
 @Table(name = "employees")
@@ -39,12 +42,6 @@ public class Employee extends AccessAccount {
 
     @Column(name = "profile_picture_path")
     private String profilePicturePath;
-
-    @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "employee_skills", joinColumns = @JoinColumn(name = "employee_id"))
-    @Column(name = "skill")
-    private Set<String> skills = new HashSet<>();
-
     // Explicit getters/setters in case Lombok is not processed in all environments
     public String getPosition() {
         return position;
@@ -100,13 +97,5 @@ public class Employee extends AccessAccount {
 
     public void setProfilePicturePath(String profilePicturePath) {
         this.profilePicturePath = profilePicturePath;
-    }
-
-    public Set<String> getSkills() {
-        return skills;
-    }
-
-    public void setSkills(Set<String> skills) {
-        this.skills = skills;
     }
 }

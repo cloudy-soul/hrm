@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hrm/pages/ProjectTaskPage.dart';
 import 'package:hrm/pages/TaskCalendarPage.dart';
-import 'package:hrm/pages/trainingManagementPage.dart';
 import 'package:hrm/pages/DepartmentsPage.dart';
 import 'package:hrm/pages/AllTeamsPage.dart';
 import "package:provider/provider.dart";
@@ -9,7 +8,6 @@ import 'settings_provider.dart';
 import 'pages/loginPage.dart';
 import 'pages/dashboardPage.dart';
 import 'pages/employeeListPage.dart';
-import 'pages/SkillsManagementPage.dart';
 import 'pages/leaveRequestPage.dart';
 import 'pages/teamManagementPage.dart';
 import 'pages/documentsManagementPage.dart';
@@ -73,12 +71,6 @@ class MyApp extends StatelessWidget {
             } else if (settings.name == '/leave_request') {
               final employeeId = arguments as int;
               return MaterialPageRoute(builder: (context) => LeaveRequestPage(employeeId: employeeId));
-            } else if (settings.name == '/SkillsManagementPage') {
-              final args = arguments as Map<String, dynamic>;
-              return MaterialPageRoute(builder: (context) => SkillsManagementPage(employeeId: args['employeeId']));
-            } else if (settings.name == '/trainingManagementPage') {
-              final args = arguments as Map<String, dynamic>;
-              return MaterialPageRoute(builder: (context) => TrainingManagementPage(employeeId: args['employeeId']));
             } else if (settings.name == '/tasks') {
               final employeeId = arguments as int;
               return MaterialPageRoute(builder: (context) => TaskCalendarPage(userId: employeeId));
